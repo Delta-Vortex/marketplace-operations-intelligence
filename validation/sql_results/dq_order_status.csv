@@ -1,0 +1,9 @@
+order_status,orders,with_delivery_date,overdue_at_cutoff,reviewed,average_review_score
+delivered,96478,96470,0,95832,4.155908
+shipped,1107,0,1103,1032,1.999031
+canceled,625,6,0,605,1.796694
+unavailable,609,0,0,595,1.527731
+invoiced,314,0,314,309,1.627832
+processing,301,0,301,295,1.264407
+created,5,0,5,3,2.333333
+approved,2,0,2,2,2.500000

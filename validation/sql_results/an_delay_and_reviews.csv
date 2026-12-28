@@ -1,0 +1,8 @@
+delay_band,deliveries,reviewed_orders,average_review_score,negative_review_rate
+1: 10+ days early,61849,61523,4.323489,0.088877
+2: 1-9 days early,26795,26640,4.226276,0.099925
+3: On promised day,1292,1280,4.033594,0.124219
+4: 1-3 days late,1870,1852,3.291037,0.321274
+5: 4-7 days late,1802,1748,2.102975,0.676773
+6: 8-14 days late,1478,1446,1.670816,0.801521
+7: 15+ days late,1384,1335,1.723596,0.783521

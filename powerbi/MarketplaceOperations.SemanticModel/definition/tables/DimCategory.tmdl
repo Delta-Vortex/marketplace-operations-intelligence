@@ -1,0 +1,30 @@
+/// Product categories in English. Two categories have no translation and keep their source name.
+table DimCategory
+
+	column CategoryKey
+		dataType: string
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: CategoryKey
+
+	column Category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+
+	partition DimCategory = m
+		mode: import
+		source =
+				let
+				    Keys = Table.Distinct(Table.RenameColumns(Table.SelectColumns(stg_ProductCategories, {"product_category_name"}), {{"product_category_name", "CategoryKey"}})),
+				    Joined = Table.NestedJoin(Keys, {"CategoryKey"}, stg_Translations, {"key"}, "t", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Joined, "t", {"english"}),
+				    // R11: English name, else the source name
+				    Category = Table.AddColumn(Expanded, "Category", each
+				        let Name = if [english] = null then [CategoryKey] else [english]
+				        in Text.Upper(Text.Start(Name, 1)) & Text.Replace(Text.Middle(Name, 1), "_", " "), type text),
+				    Selected = Table.SelectColumns(Category, {"CategoryKey", "Category"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"CategoryKey", type text}})
+				in
+				    Typed

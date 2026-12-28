@@ -1,0 +1,4 @@
+dispatch_outcome,deliveries,late_orders,late_rate,share_of_late_orders
+After deadline,8711,1814,0.208242,0.277625
+By deadline,87758,4719,0.053773,0.722222
+Not known,1,1,1.000000,0.000153

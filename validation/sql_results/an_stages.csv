@@ -1,0 +1,3 @@
+outcome,orders,average_approval_days,average_handling_days,average_transit_days,median_approval_days,median_handling_days,median_transit_days
+Late,6509,0.501021,5.573975,27.875079,0.016632,3.066528,26.198067
+On time,88573,0.394835,2.651699,8.003788,0.013935,1.791991,6.956331
