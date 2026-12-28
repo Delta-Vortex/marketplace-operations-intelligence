@@ -6,12 +6,12 @@ Figures cover all orders unless a period is named. They come from [`validation/s
 
 | Question | Answer |
 |---|---|
-| 1. How often are orders late? | 6.8% of measured deliveries (6,534 of 96,470), by 10.6 days on average. Another 1,725 orders were overdue with no delivery recorded. |
+| 1. How often are orders late? | 6.8% of measured deliveries (6,534 of 96,470), by 10.6 days on average. Another 1,725 orders were promised before the cutoff and have no delivery recorded in the extract. |
 | 2. Is performance improving? | Speed yes, reliability no. See finding 1. |
 | 3. Which regions and categories are worst? | Rio de Janeiro has the most excess late orders. Alagoas and Maranhão have the highest rates. Categories differ much less, led by health and beauty. |
 | 4. Which sellers stand out? | The 20 sellers with the most excess late orders make 9.5% of deliveries and 16.1% of late deliveries. |
 | 5. Do late orders score lower? | Yes. 62.4% of late orders get a negative review, against 9.3% of on-time orders. |
-| 6. Where do delays build up? | Mostly in carrier transit. |
+| 6. Where do delays build up? | Mostly in carrier transit, with 87% of the observed difference in delivery time. |
 | 7. Where should operations start? | See [priorities](#priorities). |
 
 ## 1. Delivery got faster but less reliable
@@ -36,7 +36,7 @@ Without February and March, the January to July late rate still rose, from 3.5% 
 
 **Action:** review what happened in those months with the carriers, and agree capacity and longer promises before the next known peak. The data shows when performance failed, not why.
 
-## 3. The time is lost in carrier transit
+## 3. Carrier transit accounts for 87% of the observed delivery-time difference
 
 | Average days | On time | Late | Difference |
 |---|---:|---:|---:|
@@ -44,7 +44,7 @@ Without February and March, the January to July late rate still rose, from 3.5% 
 | Seller handling | 2.7 | 5.6 | 2.9 |
 | Carrier transit | 8.0 | 27.9 | 19.9 |
 
-Transit accounts for 87% of the difference. 72% of late orders had been handed to the carrier by the seller's deadline.
+The remaining 13% is almost all seller handling. 72% of late orders had been handed to the carrier by the seller's deadline.
 
 **Action:** put carrier performance first, with tracking of parcels that pass their usual transit time.
 

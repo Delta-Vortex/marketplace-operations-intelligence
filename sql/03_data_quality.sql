@@ -35,7 +35,7 @@ SELECT order_status, count(*) AS orders, count(delivered_at) AS with_delivery_da
        avg(review_score) AS average_review_score
 FROM fact_orders GROUP BY 1 ORDER BY 2 DESC;
 
--- Orders promised after the cutoff exist only if already delivered, so the last months look too good
+-- Measured deliveries promised after the cutoff were all on time, so the last months look too good
 CREATE OR REPLACE VIEW dq_cutoff_effect AS
 SELECT purchase_month, count(*) AS total_orders,
        count(*) FILTER (promised_date > observation_cutoff()) AS promised_after_cutoff,

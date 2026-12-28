@@ -43,7 +43,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Overdue orders were open and past their promised date on 31 August 2018. Their later outcome is unknown, so they are not in the late rate.",
+                    "value": "Overdue orders were promised before 31 August 2018 and have no delivery recorded in the extract. They are not in the late rate.",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",
@@ -89,7 +89,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'How to read this page Stages use orders whose timestamps are complete and in order. Overdue orders were open and past their promised date on 31 August 2018. Their later outcome is unknown, so they are not in the late rate. Seller dispatch compares carrier handover with the shipping deadline.'"
+                  "Value": "'How to read this page Stages use orders whose timestamps are complete and in order. Overdue orders were promised before 31 August 2018 and have no delivery recorded in the extract. They are not in the late rate. Seller dispatch compares carrier handover with the shipping deadline.'"
                 }
               }
             }

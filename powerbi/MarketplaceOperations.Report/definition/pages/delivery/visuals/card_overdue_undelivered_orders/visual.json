@@ -82,7 +82,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Overdue, undelivered'"
+                  "Value": "'Overdue, no delivery'"
                 }
               }
             },
@@ -102,7 +102,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Overdue, undelivered'"
+                  "Value": "'Overdue, no delivery'"
                 }
               }
             }

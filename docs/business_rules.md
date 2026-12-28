@@ -11,7 +11,7 @@ Both pipelines implement these rules separately: Power Query in the semantic mod
 | R3 **M** | A **measured delivery** has status delivered, a delivery date and a promised date. It is the denominator of the on-time and late rates. |
 | R4 **M** | Late means delivered on a calendar date after the promised date. Delivery on the promised date is on time. |
 | R5 **M** | Delivery duration is elapsed time from purchase to delivery, in days with decimals. Promised duration is whole calendar days from purchase to the promised date. |
-| R6 **M** | **Overdue, undelivered** orders are open (created, approved, invoiced, processing or shipped), have no delivery date and were promised before the cutoff. They are reported separately and are not in the late rate. |
+| R6 **M** | **Overdue, undelivered** orders were promised before the cutoff and have no delivery recorded in the extract. Their status is created, approved, invoiced, processing or shipped. They are reported separately and are not in the late rate. |
 | R7 **M** | Trends use the purchase month, from January 2017 to August 2018. The year comparison uses January to July. August 2018 is shown with a visible qualification. |
 | R8 **M** | One review per order: the latest answer. Ties go to the later survey date, then the higher review ID. |
 | R9 | Stage durations use measured deliveries whose four timestamps all exist and are in order. |
@@ -46,9 +46,9 @@ Both pipelines implement these rules separately: Power Query in the semantic mod
 
 How later activity is treated:
 
-- **59 deliveries after the cutoff** are kept as recorded. All 59 were late. They count as late deliveries, not as overdue orders.
+- **59 deliveries after the cutoff** are kept as recorded. All 59 were late. They count as late deliveries, not as overdue orders, although their promised dates were also before the cutoff.
 - **20 orders bought in September and October 2018** count in the order totals. None was delivered, and 19 were cancelled.
-- **1,725 orders** were overdue and undelivered at the cutoff. Another 4 open orders were not yet due. Their real outcome is unknown, so "undelivered" means "no delivery recorded in this extract".
+- **1,725 orders** were promised before the cutoff and have no delivery recorded in the extract. This is not a strict snapshot of 31 August, which would also include the 59 orders above. Their real outcome is unknown. Another 4 open orders were promised after the cutoff.
 
 ## Excess late orders
 

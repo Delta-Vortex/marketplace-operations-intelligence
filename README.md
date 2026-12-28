@@ -21,7 +21,7 @@ Management received complaints about late deliveries and unhappy customers. They
 | Power BI figures matching SQL | 25,603 of 25,603 |
 
 - **Delivery got faster but less reliable.** The median time fell while the late rate more than doubled.
-- **The time is lost in carrier transit.** It accounts for 87% of the difference between late and on-time orders.
+- **Carrier transit accounts for 87% of the observed delivery-time difference** between late and on-time orders.
 - **Rio de Janeiro comes first.** It has 13% of deliveries and 23% of late orders.
 - **The last month is misleading.** August 2018 shows 6.2% late, but 8.9% when only orders due by the data cutoff are counted.
 
@@ -32,7 +32,7 @@ These are associations, not proof of cause. More in [findings and recommendation
 | Page | Question it answers |
 |---|---|
 | Executive overview | Are we keeping our delivery promises, and how do customers respond? |
-| [Delivery performance](docs/images/02_delivery_performance.png) | How late are we, and where in the order lifecycle is time lost? |
+| [Delivery performance](docs/images/02_delivery_performance.png) | How late are we, and which lifecycle stages take longer? |
 | [Customer experience](docs/images/03_customer_experience.png) | How do delays relate to review scores? |
 | [Seller and regional performance](docs/images/04_seller_and_regional_performance.png) | Where should operations look first? |
 | [Data quality](docs/images/05_data_quality.png) | What was in the source, and how was it treated? |

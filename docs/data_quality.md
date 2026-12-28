@@ -42,7 +42,9 @@ The timestamp counts cover all orders. 1,373 measured deliveries are out of sequ
 
 ## Selection bias at the end of the data
 
-Orders promised after 31 August 2018 are in the data only if they had already been delivered. All 1,998 of them are therefore on time.
+The 1,998 measured deliveries promised after 31 August 2018 were all on time. This does not mean that every order promised after the cutoff was delivered: the extract has 2,064 of them, and the other 66 have no delivery (62 cancelled, 4 shipped).
+
+The late rate counts deliveries only, so these orders add on-time deliveries and no late ones.
 
 | August 2018 | Late rate |
 |---|---:|

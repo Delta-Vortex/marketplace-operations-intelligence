@@ -69,6 +69,9 @@ def test_approved_year_comparison(rows):
 def test_august_2018_qualification(rows):
     assert rows("""SELECT round(late_rate, 4), round(late_rate_due_by_cutoff, 4) FROM dq_cutoff_effect
                    WHERE purchase_month = '2018-08-01'""") == [(0.0619, 0.0888)]
+    # Orders promised after the cutoff: all, measured deliveries, late, cancelled
+    assert rows("""SELECT count(*), count(*) FILTER (is_measured), count(*) FILTER (is_late), count(*) FILTER (order_status = 'canceled')
+                   FROM fact_orders WHERE promised_date > DATE '2018-08-31'""") == [(2064, 1998, 0, 62)]
 
 
 def test_delivery_on_the_promised_day_is_on_time(rows):
@@ -82,10 +85,13 @@ def test_rates_use_the_documented_denominators(rows):
     assert negative + neutral + positive == pytest.approx(1)
 
 
-def test_overdue_orders_are_open_undelivered_and_past_due_at_the_cutoff(rows):
+def test_overdue_orders_were_promised_before_the_cutoff_with_no_delivery_recorded(rows):
     assert rows("SELECT count(*) FROM fact_orders WHERE is_overdue") == [(1725,)]
     assert rows("""SELECT count(*) FROM fact_orders WHERE is_overdue AND
                    (delivered_at IS NOT NULL OR order_status IN ('delivered', 'canceled', 'unavailable') OR promised_date >= DATE '2018-08-31')""") == [(0,)]
+    # Not a strict snapshot: these were also overdue on 31 August, but their later delivery is recorded
+    assert rows("""SELECT count(*), count(*) FILTER (is_overdue) FROM fact_orders
+                   WHERE promised_date < DATE '2018-08-31' AND delivered_at::DATE > DATE '2018-08-31'""") == [(59, 0)]
 
 
 def test_monthly_and_state_totals_add_up_to_the_headline(rows):

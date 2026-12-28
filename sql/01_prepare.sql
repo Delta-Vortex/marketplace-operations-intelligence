@@ -82,7 +82,7 @@ SELECT s.order_id, s.state_code, s.order_status,
        -- R5: elapsed time for the duration, calendar days for the promise
        CASE WHEN s.is_measured THEN epoch(s.delivered_at - s.purchased_at) / 86400.0 END AS delivery_days,
        CASE WHEN s.is_measured THEN date_diff('day', s.purchased_at::DATE, s.promised_date) END AS promised_days,
-       -- R6: open orders past their promised date at the cutoff
+       -- R6: promised before the cutoff, with no delivery recorded in the extract
        s.order_status NOT IN ('delivered', 'canceled', 'unavailable')
            AND s.delivered_at IS NULL AND s.promised_date < observation_cutoff() AS is_overdue,
        -- R9: stage durations only where all four timestamps exist and are in order

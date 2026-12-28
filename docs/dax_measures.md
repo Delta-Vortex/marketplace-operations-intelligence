@@ -54,7 +54,7 @@ IF (
 
 ### Overdue Undelivered Orders
 
-Open orders with no delivery date whose promised date is before the observation cutoff, 31 August 2018. Their later outcome is unknown.
+Orders promised before the observation cutoff, 31 August 2018, with no delivery recorded in the extract. Not a strict snapshot of that date.
 
 ```dax
 Overdue Undelivered Orders =

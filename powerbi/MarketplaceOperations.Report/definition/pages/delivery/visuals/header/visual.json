@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "How late are we, and where in the order lifecycle is time lost?",
+                    "value": "How late are we, and which lifecycle stages take longer?",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",
@@ -65,7 +65,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Delivery performance How late are we, and where in the order lifecycle is time lost?'"
+                  "Value": "'Delivery performance How late are we, and which lifecycle stages take longer?'"
                 }
               }
             }

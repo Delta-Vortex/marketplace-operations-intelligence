@@ -177,7 +177,7 @@ table FactOrders
 				    // R5: elapsed time for the duration, calendar days for the promise
 				    DeliveryDays = Table.AddColumn(Band, "DeliveryDays", each if [IsMeasured] then Duration.TotalDays([Delivered] - [Purchased]) else null, type number),
 				    PromisedDays = Table.AddColumn(DeliveryDays, "PromisedDays", each if [IsMeasured] then Duration.Days(DateTime.Date([Estimated]) - [PurchaseDate]) else null, Int64.Type),
-				    // R6: open orders past their promised date at the cutoff
+				    // R6: promised before the cutoff, with no delivery recorded in the extract
 				    Overdue = Table.AddColumn(PromisedDays, "IsOverdue", each not List.Contains({"delivered", "canceled", "unavailable"}, [order_status])
 				        and [Delivered] = null and DateTime.Date([Estimated]) < ObservationCutoff, type logical),
 				    // R9: stage durations only where all four timestamps exist and are in order
