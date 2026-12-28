@@ -1,0 +1,17 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table FactOrders
+ref table FactOrderItems
+ref table DimDate
+ref table DimState
+ref table DimCategory
+ref table DimSeller
+ref table _Measures

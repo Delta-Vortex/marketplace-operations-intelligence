@@ -1,0 +1,20 @@
+relationship Orders_DimDate
+	fromColumn: FactOrders.PurchaseDate
+	toColumn: DimDate.Date
+
+relationship Orders_DimState
+	fromColumn: FactOrders.StateCode
+	toColumn: DimState.StateCode
+
+relationship Items_Orders
+	crossFilteringBehavior: bothDirections
+	fromColumn: FactOrderItems.OrderID
+	toColumn: FactOrders.OrderID
+
+relationship Items_DimSeller
+	fromColumn: FactOrderItems.SellerID
+	toColumn: DimSeller.SellerID
+
+relationship Items_DimCategory
+	fromColumn: FactOrderItems.CategoryKey
+	toColumn: DimCategory.CategoryKey

@@ -1,0 +1,61 @@
+/// Calendar for the purchase date.
+table DimDate
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Year
+
+	column MonthStart
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+	/// Purchase month. August 2018 is marked, because the cutoff makes its late rate too low.
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: MonthStart
+
+	/// Comparable, Affected by cutoff (August 2018) or Too few orders.
+	column MonthStatus
+		dataType: string
+		summarizeBy: none
+		sourceColumn: MonthStatus
+
+	/// January to July of 2017 and 2018, else Other. August is left out because the cutoff affects August 2018.
+	column ComparisonPeriod
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ComparisonPeriod
+
+	partition DimDate = m
+		mode: import
+		source =
+				let
+				    Dates = List.Dates(#date(2016, 9, 1), Duration.Days(#date(2018, 10, 31) - #date(2016, 9, 1)) + 1, #duration(1, 0, 0, 0)),
+				    Source = Table.FromColumns({Dates}, type table [Date = date]),
+				    Year = Table.AddColumn(Source, "Year", each Date.Year([Date]), Int64.Type),
+				    MonthStart = Table.AddColumn(Year, "MonthStart", each Date.StartOfMonth([Date]), type date),
+				    // R7: trends cover January 2017 to August 2018, and August 2018 is affected by the cutoff
+				    Status = Table.AddColumn(MonthStart, "MonthStatus", each
+				        if [MonthStart] = #date(2018, 8, 1) then "Affected by cutoff"
+				        else if [MonthStart] >= #date(2017, 1, 1) and [MonthStart] < #date(2018, 8, 1) then "Comparable"
+				        else "Too few orders", type text),
+				    Month = Table.AddColumn(Status, "Month", each Date.ToText([Date], "MMM yyyy", "en-GB") & (if [MonthStatus] = "Affected by cutoff" then "*" else ""), type text),
+				    Period = Table.AddColumn(Month, "ComparisonPeriod", each
+				        if [Year] >= 2017 and Date.Month([Date]) <= 7 then "Jan-Jul " & Text.From([Year]) else "Other", type text)
+				in
+				    Period

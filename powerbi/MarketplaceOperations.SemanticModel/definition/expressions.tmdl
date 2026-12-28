@@ -1,0 +1,94 @@
+/// Folder with the Olist CSV files, ending with a backslash. Change this to your own copy before refreshing.
+expression RawFolder = "C:\Users\victo\Documents\marketplace-operations-intelligence\data\raw\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// Staging: orders as supplied, with typed timestamps.
+expression stg_Orders =
+		let
+		    Source = Csv.Document(File.Contents(RawFolder & "olist_orders_dataset.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    // Empty text becomes null before typing, so a missing timestamp is never an error
+		    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"order_purchase_timestamp", "order_approved_at", "order_delivered_carrier_date", "order_delivered_customer_date", "order_estimated_delivery_date"}),
+		    Typed = Table.TransformColumnTypes(Blanks, {{"order_purchase_timestamp", type datetime}, {"order_approved_at", type datetime}, {"order_delivered_carrier_date", type datetime}, {"order_delivered_customer_date", type datetime}, {"order_estimated_delivery_date", type datetime}}, "en-GB")
+		in
+		    Typed
+
+	annotation PBI_ResultType = Table
+
+/// Staging: order items as supplied, typed.
+expression stg_Items =
+		let
+		    Source = Csv.Document(File.Contents(RawFolder & "olist_order_items_dataset.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Typed = Table.TransformColumnTypes(Headers, {{"order_item_id", Int64.Type}, {"shipping_limit_date", type datetime}, {"price", Currency.Type}, {"freight_value", Currency.Type}}, "en-US")
+		in
+		    Typed
+
+	annotation PBI_ResultType = Table
+
+/// Staging: R8, one row per order with its latest review.
+expression stg_LatestReviews =
+		let
+		    Source = Csv.Document(File.Contents(RawFolder & "olist_order_reviews_dataset.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    // Sort key: answer time, survey date, review_id. ISO timestamps sort correctly as text. The score is the last character.
+		    Keyed = Table.AddColumn(Headers, "ReviewKey", each
+		        [review_answer_timestamp] & "|" & [review_creation_date] & "|" & [review_id] & "|" & [review_score], type text),
+		    Slim = Table.SelectColumns(Keyed, {"order_id", "ReviewKey"}),
+		    Grouped = Table.Group(Slim, {"order_id"}, {
+		        {"ReviewCount", each Table.RowCount(_), Int64.Type},
+		        {"Latest", each List.Max([ReviewKey]), type text}}),
+		    Score = Table.AddColumn(Grouped, "ReviewScore", each Int64.From(Text.End([Latest], 1)), Int64.Type),
+		    Answered = Table.AddColumn(Score, "AnsweredAt", each
+		        DateTime.FromText(Text.Start([Latest], 19), [Format = "yyyy-MM-dd HH:mm:ss", Culture = "en-US"]), type datetime),
+		    Result = Table.SelectColumns(Answered, {"order_id", "ReviewCount", "ReviewScore", "AnsweredAt"})
+		in
+		    Result
+
+	annotation PBI_ResultType = Table
+
+/// Staging: the customer state for each order-level customer_id.
+expression stg_CustomerStates =
+		let
+		    Source = Csv.Document(File.Contents(RawFolder & "olist_customers_dataset.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Result = Table.SelectColumns(Headers, {"customer_id", "customer_state"})
+		in
+		    Result
+
+	annotation PBI_ResultType = Table
+
+/// Staging: the category key for each product.
+expression stg_ProductCategories =
+		let
+		    Source = Csv.Document(File.Contents(RawFolder & "olist_products_dataset.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Slim = Table.SelectColumns(Headers, {"product_id", "product_category_name"}),
+		    // R11: products without a category stay in the report under one label
+		    Result = Table.ReplaceValue(Slim, "", "uncategorised", Replacer.ReplaceValue, {"product_category_name"})
+		in
+		    Result
+
+	annotation PBI_ResultType = Table
+
+/// Staging: Portuguese to English category names.
+expression stg_Translations =
+		let
+		    Source = Csv.Document(File.Contents(RawFolder & "product_category_name_translation.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    // Named by position, because the file starts with a byte order mark
+		    Result = Table.RenameColumns(Headers, {{Table.ColumnNames(Headers){0}, "key"}, {Table.ColumnNames(Headers){1}, "english"}})
+		in
+		    Result
+
+	annotation PBI_ResultType = Table
+
+/// Staging: sellers as supplied.
+expression stg_Sellers =
+		let
+		    Source = Csv.Document(File.Contents(RawFolder & "olist_sellers_dataset.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    Result = Table.SelectColumns(Headers, {"seller_id", "seller_state"})
+		in
+		    Result
+
+	annotation PBI_ResultType = Table

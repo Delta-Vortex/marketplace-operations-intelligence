@@ -1,0 +1,23 @@
+id,area,test,occurrences
+1,Keys,Duplicate order_id in orders,0
+2,Keys,Duplicate order_id + order_item_id in items,0
+3,Keys,Duplicate order_id + payment_sequential in payments,0
+4,Keys,Repeated review_id in reviews (rows beyond the first),814
+5,Keys,Orders with more than one review,547
+6,Relationships,"Items without an order, product or seller",0
+7,Relationships,Reviews without an order,0
+8,Relationships,Orders without items,775
+9,Relationships,Orders without a review,768
+10,Relationships,Orders with several sellers,1278
+11,Missing values,Delivered orders without a delivery date,8
+12,Missing values,Delivered orders without an approval time,14
+13,Missing values,Delivered orders without a carrier handover time,2
+14,Missing values,Products without a category,610
+15,Missing values,Categories without an English translation,2
+16,Timestamps,Carrier handover before approval,1359
+17,Timestamps,Carrier handover before purchase,166
+18,Timestamps,Delivery before carrier handover,23
+19,Timestamps,Delivery before purchase,0
+20,Timestamps,Cancelled orders with a delivery date,6
+21,Timestamps,Item shipping deadlines after November 2018,4
+22,Amounts,Orders where items + freight differ from payments by more than 0.05,260

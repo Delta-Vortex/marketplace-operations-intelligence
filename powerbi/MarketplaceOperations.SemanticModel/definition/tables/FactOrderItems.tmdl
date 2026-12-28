@@ -1,0 +1,45 @@
+/// One row per order item. Links orders to sellers and categories.
+table FactOrderItems
+
+	column OrderID
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: OrderID
+
+	column SellerID
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: SellerID
+
+	column CategoryKey
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: CategoryKey
+
+	/// Item price in BRL.
+	column Price
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+		sourceColumn: Price
+
+	/// Item freight in BRL.
+	column Freight
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+		sourceColumn: Freight
+
+	partition FactOrderItems = m
+		mode: import
+		source =
+				let
+				    Joined = Table.NestedJoin(stg_Items, {"product_id"}, stg_ProductCategories, {"product_id"}, "p", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Joined, "p", {"product_category_name"}, {"CategoryKey"}),
+				    Renamed = Table.RenameColumns(Expanded, {{"order_id", "OrderID"}, {"seller_id", "SellerID"}, {"price", "Price"}, {"freight_value", "Freight"}}),
+				    Selected = Table.SelectColumns(Renamed, {"OrderID", "SellerID", "CategoryKey", "Price", "Freight"})
+				in
+				    Selected

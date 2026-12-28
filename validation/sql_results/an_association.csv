@@ -1,0 +1,8 @@
+statistic,value
+"Negative review rate, late orders",0.624197
+"Negative review rate, on-time orders",0.092674
+"Risk ratio, unadjusted",6.735437
+"Risk ratio, adjusted for purchase month",6.446720
+"Risk ratio, adjusted for customer state",6.506160
+"Spearman correlation, delay days and score",-0.176442
+Share of negative reviews on late orders,0.324560

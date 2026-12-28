@@ -1,0 +1,5 @@
+outcome,review_timing,reviewed_orders,average_review_score,negative_review_rate
+Late,After delivery,1908,3.719602,0.194444
+Late,Before delivery,4473,1.652359,0.807512
+On time,After delivery,89263,4.291061,0.092513
+On time,Before delivery,180,3.955556,0.172222

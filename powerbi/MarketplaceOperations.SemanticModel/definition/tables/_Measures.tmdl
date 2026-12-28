@@ -1,0 +1,359 @@
+/// All report measures.
+table _Measures
+
+	/// All orders in the extract, whatever their status.
+	measure 'Total Orders' = COUNTROWS ( FactOrders )
+		formatString: #,0
+		displayFolder: 1 Operations
+
+	/// Orders with status delivered.
+	measure 'Delivered Orders' =
+			IF (
+			    [Total Orders] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[OrderStatus] = "Delivered" ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 1 Operations
+
+	/// Orders with status canceled. Unavailable orders are not included.
+	measure 'Cancelled Orders' =
+			IF (
+			    [Total Orders] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[OrderStatus] = "Cancelled" ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 1 Operations
+
+	/// Orders with status unavailable.
+	measure 'Unavailable Orders' =
+			IF (
+			    [Total Orders] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[OrderStatus] = "Unavailable" ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 1 Operations
+
+	/// Open orders with no delivery date whose promised date is before the observation cutoff, 31 August 2018. Their later outcome is unknown.
+	measure 'Overdue Undelivered Orders' =
+			IF (
+			    [Total Orders] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[IsOverdue] = TRUE () ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 1 Operations
+
+	/// Cancelled orders divided by total orders.
+	measure 'Cancellation Rate' = DIVIDE ( [Cancelled Orders] + 0, [Total Orders] )
+		formatString: 0.00%
+		displayFolder: 1 Operations
+
+	/// Unavailable orders divided by total orders.
+	measure 'Unavailable Rate' = DIVIDE ( [Unavailable Orders] + 0, [Total Orders] )
+		formatString: 0.00%
+		displayFolder: 1 Operations
+
+	/// Combined rate. Not the same as the cancellation rate.
+	measure 'Cancelled or Unavailable Rate' = DIVIDE ( [Cancelled Orders] + [Unavailable Orders] + 0, [Total Orders] )
+		formatString: 0.00%
+		displayFolder: 1 Operations
+
+	/// Delivered orders with a valid delivery date and promised date. Denominator of the on-time and late rates.
+	measure 'Measured Deliveries' = CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[IsMeasured] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 2 Delivery
+
+	/// Measured deliveries that arrived on a calendar date after the promised date.
+	measure 'Late Orders' =
+			IF (
+			    [Measured Deliveries] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[IsLate] = TRUE () ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 2 Delivery
+
+	/// Measured deliveries that arrived on or before the promised date.
+	measure 'On-time Orders' = [Measured Deliveries] - [Late Orders]
+		formatString: #,0
+		displayFolder: 2 Delivery
+
+	/// On-time orders divided by measured deliveries.
+	measure 'On-time Delivery Rate' = DIVIDE ( [On-time Orders] + 0, [Measured Deliveries] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Delivery
+
+	/// Late orders divided by measured deliveries.
+	measure 'Late Delivery Rate' = DIVIDE ( [Late Orders] + 0, [Measured Deliveries] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2 Delivery
+
+	/// Mean elapsed time from purchase to delivery, in days.
+	measure 'Average Delivery Days' = CALCULATE ( AVERAGE ( FactOrders[DeliveryDays] ), KEEPFILTERS ( FactOrders[IsMeasured] = TRUE () ) )
+		formatString: 0.0
+		displayFolder: 2 Delivery
+
+	/// Median elapsed time from purchase to delivery, in days.
+	measure 'Median Delivery Days' = CALCULATE ( MEDIAN ( FactOrders[DeliveryDays] ), KEEPFILTERS ( FactOrders[IsMeasured] = TRUE () ) )
+		formatString: 0.0
+		displayFolder: 2 Delivery
+
+	/// 90th percentile of elapsed time from purchase to delivery, with linear interpolation.
+	measure 'P90 Delivery Days' = CALCULATE ( PERCENTILE.INC ( FactOrders[DeliveryDays], 0.9 ), KEEPFILTERS ( FactOrders[IsMeasured] = TRUE () ) )
+		formatString: 0.0
+		displayFolder: 2 Delivery
+
+	/// Mean calendar days from purchase to the promised date, for measured deliveries.
+	measure 'Average Promised Days' = CALCULATE ( AVERAGE ( FactOrders[PromisedDays] ), KEEPFILTERS ( FactOrders[IsMeasured] = TRUE () ) )
+		formatString: 0.0
+		displayFolder: 2 Delivery
+
+	/// Mean calendar days past the promised date, late orders only.
+	measure 'Average Delay Days' = CALCULATE ( AVERAGE ( FactOrders[DelayDays] ), KEEPFILTERS ( FactOrders[IsLate] = TRUE () ) )
+		formatString: 0.0
+		displayFolder: 2 Delivery
+
+	/// Median calendar days past the promised date, late orders only.
+	measure 'Median Delay Days' = CALCULATE ( MEDIAN ( FactOrders[DelayDays] ), KEEPFILTERS ( FactOrders[IsLate] = TRUE () ) )
+		formatString: 0.0
+		displayFolder: 2 Delivery
+
+	/// Measured deliveries whose four timestamps all exist and are in order. Base of all stage durations.
+	measure 'Orders With Valid Stages' =
+			IF (
+			    [Measured Deliveries] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[StageCheck] = "Valid" ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 3 Order lifecycle
+
+	/// Mean days from purchase to payment approval.
+	measure 'Average Approval Days' = CALCULATE ( AVERAGE ( FactOrders[ApprovalDays] ), KEEPFILTERS ( FactOrders[StageCheck] = "Valid" ) )
+		formatString: 0.0
+		displayFolder: 3 Order lifecycle
+
+	/// Mean days from approval to carrier handover (seller handling).
+	measure 'Average Handling Days' = CALCULATE ( AVERAGE ( FactOrders[HandlingDays] ), KEEPFILTERS ( FactOrders[StageCheck] = "Valid" ) )
+		formatString: 0.0
+		displayFolder: 3 Order lifecycle
+
+	/// Mean days from carrier handover to delivery.
+	measure 'Average Transit Days' = CALCULATE ( AVERAGE ( FactOrders[TransitDays] ), KEEPFILTERS ( FactOrders[StageCheck] = "Valid" ) )
+		formatString: 0.0
+		displayFolder: 3 Order lifecycle
+
+	/// Median days from purchase to payment approval.
+	measure 'Median Approval Days' = CALCULATE ( MEDIAN ( FactOrders[ApprovalDays] ), KEEPFILTERS ( FactOrders[StageCheck] = "Valid" ) )
+		formatString: 0.00
+		displayFolder: 3 Order lifecycle
+
+	/// Median days from approval to carrier handover.
+	measure 'Median Handling Days' = CALCULATE ( MEDIAN ( FactOrders[HandlingDays] ), KEEPFILTERS ( FactOrders[StageCheck] = "Valid" ) )
+		formatString: 0.0
+		displayFolder: 3 Order lifecycle
+
+	/// Median days from carrier handover to delivery.
+	measure 'Median Transit Days' = CALCULATE ( MEDIAN ( FactOrders[TransitDays] ), KEEPFILTERS ( FactOrders[StageCheck] = "Valid" ) )
+		formatString: 0.0
+		displayFolder: 3 Order lifecycle
+
+	/// Measured deliveries handed to the carrier after the latest seller shipping deadline on the order.
+	measure 'Late Dispatch Orders' =
+			IF (
+			    [Measured Deliveries] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[DispatchOutcome] = "After deadline" ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 3 Order lifecycle
+
+	/// Late dispatch orders divided by measured deliveries with a known handover time and deadline.
+	measure 'Late Dispatch Rate' = DIVIDE ( [Late Dispatch Orders] + 0, CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[DispatchOutcome] <> "Not known" ) ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3 Order lifecycle
+
+	/// Orders with at least one review. The latest review counts.
+	measure 'Reviewed Orders' = COUNT ( FactOrders[ReviewScore] )
+		formatString: #,0
+		displayFolder: 4 Customer experience
+
+	/// Reviewed orders divided by total orders.
+	measure 'Review Coverage' = DIVIDE ( [Reviewed Orders] + 0, [Total Orders] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4 Customer experience
+
+	/// Mean latest score per reviewed order, 1 to 5.
+	measure 'Average Review Score' = AVERAGE ( FactOrders[ReviewScore] )
+		formatString: 0.00
+		displayFolder: 4 Customer experience
+
+	/// Reviewed orders with score 1 or 2.
+	measure 'Negative Reviews' =
+			IF (
+			    [Reviewed Orders] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[ReviewScore] IN { 1, 2 } ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 4 Customer experience
+
+	/// Reviewed orders with score 3.
+	measure 'Neutral Reviews' =
+			IF (
+			    [Reviewed Orders] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[ReviewScore] = 3 ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 4 Customer experience
+
+	/// Reviewed orders with score 4 or 5.
+	measure 'Positive Reviews' =
+			IF (
+			    [Reviewed Orders] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[ReviewScore] IN { 4, 5 } ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 4 Customer experience
+
+	/// Negative reviews divided by reviewed orders.
+	measure 'Negative Review Rate' = DIVIDE ( [Negative Reviews] + 0, [Reviewed Orders] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4 Customer experience
+
+	/// Neutral reviews divided by reviewed orders.
+	measure 'Neutral Review Rate' = DIVIDE ( [Neutral Reviews] + 0, [Reviewed Orders] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4 Customer experience
+
+	/// Positive reviews divided by reviewed orders.
+	measure 'Positive Review Rate' = DIVIDE ( [Positive Reviews] + 0, [Reviewed Orders] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4 Customer experience
+
+	/// Late delivery rate of the whole marketplace in the selected months.
+	measure 'Marketplace Late Rate' =
+			CALCULATE (
+			    [Late Delivery Rate],
+			    REMOVEFILTERS ( DimSeller ),
+			    REMOVEFILTERS ( DimCategory ),
+			    REMOVEFILTERS ( DimState )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 5 Volume-adjusted comparison
+
+	/// Late orders the selection would have at the marketplace late rate of each purchase month.
+	measure 'Expected Late Orders' =
+			SUMX (
+			    VALUES ( DimDate[MonthStart] ),
+			    [Measured Deliveries] * [Marketplace Late Rate]
+			)
+		formatString: #,0.0
+		displayFolder: 5 Volume-adjusted comparison
+
+	/// Late orders minus expected late orders. Positive means worse than the marketplace.
+	measure 'Excess Late Orders' = IF ( [Measured Deliveries] > 0, [Late Orders] - [Expected Late Orders] )
+		formatString: +#,0.0;-#,0.0;0.0
+		displayFolder: 5 Volume-adjusted comparison
+
+	/// Excess late orders, only for selections with at least 50 measured deliveries. Used for rankings.
+	measure 'Excess Late Orders (ranked)' = IF ( [Measured Deliveries] >= 50, [Excess Late Orders] )
+		formatString: +#,0.0;-#,0.0;0.0
+		displayFolder: 5 Volume-adjusted comparison
+
+	/// Share of all late orders in the selected months.
+	measure 'Share of Late Orders' =
+			DIVIDE (
+			    [Late Orders] + 0,
+			    CALCULATE ( [Late Orders], REMOVEFILTERS ( DimSeller ), REMOVEFILTERS ( DimCategory ), REMOVEFILTERS ( DimState ) )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 5 Volume-adjusted comparison
+
+	/// Share of all measured deliveries in the selected months.
+	measure 'Share of Deliveries' =
+			DIVIDE (
+			    [Measured Deliveries] + 0,
+			    CALCULATE ( [Measured Deliveries], REMOVEFILTERS ( DimSeller ), REMOVEFILTERS ( DimCategory ), REMOVEFILTERS ( DimState ) )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 5 Volume-adjusted comparison
+
+	/// Order item rows.
+	measure 'Order Items' = COUNTROWS ( FactOrderItems )
+		formatString: #,0
+		displayFolder: 6 Data quality
+
+	/// Sum of item prices in BRL, each item counted once.
+	measure 'Item Value' = SUM ( FactOrderItems[Price] )
+		formatString: "R$" #,0
+		displayFolder: 6 Data quality
+
+	/// Sum of item freight in BRL, each item counted once.
+	measure 'Freight Value' = SUM ( FactOrderItems[Freight] )
+		formatString: "R$" #,0
+		displayFolder: 6 Data quality
+
+	/// Orders with no item rows. They have no seller or category.
+	measure 'Orders Without Items' =
+			IF (
+			    [Total Orders] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[ItemCount] = 0 ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 6 Data quality
+
+	/// Delivered orders without a delivery date. Left out of delivery KPIs.
+	measure 'Delivered Without Date' =
+			IF (
+			    [Total Orders] > 0,
+			    CALCULATE (
+			        COUNTROWS ( FactOrders ),
+			        KEEPFILTERS ( FactOrders[OrderStatus] = "Delivered" ),
+			        KEEPFILTERS ( FactOrders[IsMeasured] = FALSE () )
+			    ) + 0
+			)
+		formatString: #,0
+		displayFolder: 6 Data quality
+
+	/// Measured deliveries whose timestamps are in an impossible order. Left out of stage durations only.
+	measure 'Out of Sequence Orders' =
+			IF (
+			    [Total Orders] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[StageCheck] = "Out of sequence" ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 6 Data quality
+
+	/// Measured deliveries without an approval or handover time. Left out of stage durations only.
+	measure 'Missing Stage Orders' =
+			IF (
+			    [Total Orders] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[StageCheck] = "Missing timestamp" ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 6 Data quality
+
+	/// Orders with items from more than one seller.
+	measure 'Multi-seller Orders' =
+			IF (
+			    [Total Orders] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[SellerCount] > 1 ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 6 Data quality
+
+	/// Orders with more than one review.
+	measure 'Multi-review Orders' =
+			IF (
+			    [Total Orders] > 0,
+			    CALCULATE ( COUNTROWS ( FactOrders ), KEEPFILTERS ( FactOrders[ReviewCount] > 1 ) ) + 0
+			)
+		formatString: #,0
+		displayFolder: 6 Data quality
+
+	column Placeholder
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				#table(type table [Placeholder = text], {})

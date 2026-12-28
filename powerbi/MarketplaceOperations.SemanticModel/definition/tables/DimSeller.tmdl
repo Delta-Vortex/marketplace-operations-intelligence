@@ -1,0 +1,29 @@
+/// Sellers. The dataset has no seller names, so the label uses the first eight characters of the ID, which are unique.
+table DimSeller
+
+	column SellerID
+		dataType: string
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: SellerID
+
+	column Seller
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Seller
+
+	column SellerState
+		dataType: string
+		summarizeBy: none
+		sourceColumn: SellerState
+
+	partition DimSeller = m
+		mode: import
+		source =
+				let
+				    Label = Table.AddColumn(stg_Sellers, "Seller", each "Seller " & Text.Start([seller_id], 8), type text),
+				    Renamed = Table.RenameColumns(Label, {{"seller_id", "SellerID"}, {"seller_state", "SellerState"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"SellerID", type text}, {"SellerState", type text}})
+				in
+				    Typed
